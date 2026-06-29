@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Account - Great Glow Skincare</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --navy: #0f1f3d;
+        --blue: #2563eb;
+        --blue-dark: #1d4ed8;
+        --blue-light: #eaf1fd;
+        --bg: #f4f7fc;
+        --text: #1c2536;
+        --text-soft: #5b6679;
+        --border: #e3e9f3;
+        --green: #16a34a;
+        --green-bg: #e8f7ee;
+        --amber: #d97706;
+        --amber-bg: #fef3e2;
+        --red: #dc2626;
+        --red-bg: #fdeaea;
+    }
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { background: var(--bg); min-height: 100vh; color: var(--text); margin: 0; }
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 250px; flex-shrink: 0; background: var(--navy); color: #cdd7ee; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 22px 22px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-brand .logo-dot { width: 34px; height: 34px; border-radius: 9px; background: white; display: flex; align-items: center; justify-content: center; font-weight: 800; color:rgb(0, 0, 71); font-size: 0.95rem; }
+    .sidebar-brand .brand-text strong { display: block; color: #fff; font-size: 1rem; font-weight: 700; }
+    .sidebar-brand .brand-text span { font-size: 0.74rem; color: #8fa1c7; }
+    .sidebar-user { padding: 16px 22px; font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.08); color: #8fa1c7; }
+    .sidebar-user strong { color: #fff; display: block; font-size: 0.92rem; font-weight: 600; }
+    .sidebar-nav { flex: 1; padding: 14px 12px; }
+    .nav-link-side { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; color: #b7c2dd; font-weight: 500; font-size: 0.91rem; cursor: pointer; margin-bottom: 3px; user-select: none; transition: 0.15s; }
+    .nav-link-side:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-link-side.active { background: var(--blue); color: #fff; }
+    .nav-link-side .ic { width: 18px; text-align: center; font-size: 1rem; }
+    .nav-link-side .ic svg { width: 18px; height: 18px; display: block; }
+    .cart-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 1px 7px; display: none; }
+    .sidebar-foot { padding: 14px 16px 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .btn-logout { background: rgba(255,255,255,0.08); color: #fff; border: none; border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 0.86rem; width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; }
+    .btn-logout:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* Main */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar h5 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+    .topbar .sub { color: var(--text-soft); font-size: 0.83rem; margin-top: 2px; }
+    .content { padding: 26px 28px 40px; }
+
+    .section-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: none; }
+    .section-card.active { display: block; }
+    .section-title { color: var(--text); font-weight: 700; font-size: 1.02rem; margin-bottom: 16px; }
+
+    .table thead { background: var(--blue-light); color: var(--navy); }
+    .table thead th { font-weight: 600; font-size: 0.82rem; border-bottom: none; }
+    .table td { font-size: 0.88rem; vertical-align: middle; }
+
+    .btn-primary-blue { background: var(--blue); border: none; color: #fff; font-weight: 600; border-radius: 9px; }
+    .btn-primary-blue:hover { background: var(--blue-dark); color: #fff; }
+
+    .form-control, .form-select { border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.9rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+
+    /* Product cards */
+    .product-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; height: 100%; display: flex; flex-direction: column; transition: 0.15s; }
+    .product-card:hover { box-shadow: 0 8px 20px rgba(15,31,61,0.10); transform: translateY(-2px); border-color: var(--blue); }
+    .pimage { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; margin-bottom: 12px; background: var(--blue-light); }
+    .pimage-fallback { display: flex; align-items: center; justify-content: center; color: var(--blue); }
+    .pimage-fallback svg { width: 38%; height: 38%; }
+    .product-card .pname { font-weight: 700; color: var(--text); margin-bottom: 2px; font-size: 0.97rem; }
+    .product-card .pbrand { font-size: 0.8rem; color: var(--text-soft); margin-bottom: 6px; }
+    .product-card .pcategory { font-size: 0.75rem; background: var(--blue-light); color: var(--blue); border-radius: 999px; padding: 2px 10px; display: inline-block; margin-bottom: 10px; font-weight: 600; }
+    .product-card .pprice { font-weight: 800; color: var(--blue); font-size: 1.15rem; margin-bottom: 4px; }
+    .product-card .pstock { font-size: 0.78rem; color: #8b97ab; margin-bottom: 14px; flex: 1; }
+    .product-card .qty-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 7px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .qty-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+    .qty-input { width: 46px; text-align: center; border: 1.5px solid var(--border); border-radius: 7px; padding: 3px 4px; font-size: 0.9rem; font-weight: 600; }
+    .btn-add-cart { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 9px; padding: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: 0.15s; }
+    .btn-add-cart:hover { background: var(--blue); }
+    .btn-add-cart:disabled { background: #c0c8d8; cursor: not-allowed; }
+
+    /* Cart */
+    .cart-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .cart-item-row:last-child { border-bottom: none; }
+    .cart-item-name { flex: 1; font-weight: 600; font-size: 0.9rem; }
+    .cart-item-price { color: var(--text-soft); font-size: 0.85rem; }
+    .cart-item-sub { color: var(--blue); font-weight: 700; font-size: 0.9rem; min-width: 60px; text-align: right; }
+    .cart-total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 0; font-weight: 800; font-size: 1.05rem; border-top: 2px solid var(--border); margin-top: 8px; }
+    .btn-checkout { background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 12px 28px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.15s; }
+    .btn-checkout:hover { background: #15803d; }
+    .btn-checkout:disabled { background: #c0c8d8; cursor: not-allowed; }
+    .btn-clear-cart { background: var(--red-bg); color: var(--red); border: none; border-radius: 9px; padding: 9px 18px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .btn-clear-cart:hover { background: #fca5a5; }
+    .btn-remove-item { background: none; border: none; color: var(--red); font-size: 1.1rem; cursor: pointer; padding: 0 4px; }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast-msg { background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,0.2); animation: slideUp 0.25s ease; }
+    .toast-msg.green { background: var(--green); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    .empty-state { text-align: center; color: var(--text-soft); padding: 36px 10px; font-size: 0.95rem; }
+    .status-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .status-Pending { background: var(--amber-bg); color: var(--amber); }
+    .status-Confirmed { background: var(--blue-light); color: var(--blue); }
+    .status-Completed { background: var(--green-bg); color: var(--green); }
+    .status-Cancelled { background: var(--red-bg); color: var(--red); }
+    .status-Preparing { background: #fef9e7; color: #b45309; }
+    .status-Out-for-Delivery { background: #eff6ff; color: #1d4ed8; }
+    .status-Delivered { background: var(--green-bg); color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-dot">G</div>
+            <div class="brand-text">
+                <strong>Great Glow</strong>
+                <span>My Account</span>
+            </div>
+        </div>
+        <div class="sidebar-user">Signed in as <strong id="sidebarName">Customer</strong></div>
+        <nav class="sidebar-nav">
+            <div class="nav-link-side active" data-tab="shop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3.5c0 .6.3 1.1.8 1.5l1.4 1c1 .8 1.6 1.9 1.6 3.2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.8c0-1.3.6-2.4 1.6-3.2l1.4-1c.5-.4.8-.9.8-1.5V3Z"/><path d="M7.5 14.5h9"/></svg></span> Shop Products</div>
+            <div class="nav-link-side" data-tab="cart">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></span> My Cart
+                <span class="cart-badge" id="cartBadge">0</span>
+            </div>
+            <div class="nav-link-side" data-tab="orders"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a1 1 0 0 0-1 1.1l1 11A2 2 0 0 0 6 21h12a2 2 0 0 0 2-1.9l1-11A1 1 0 0 0 20 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg></span> My Orders</div>
+            <div class="nav-link-side" data-tab="appointments"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M7.5 13.5h2.5"/><path d="M7.5 17h2.5"/><path d="M14 13.5h2.5"/></svg></span> My Appointments</div>
+        </nav>
+        <div class="sidebar-foot">
+            <button class="btn-logout" onclick="logout()"><span>&#8617;</span> Logout</button>
+        </div>
+    </aside>
+
+    <div class="main-col">
+        <div class="topbar">
+            <div>
+                <h5 id="topbarTitle">Shop Products</h5>
+                <div class="sub" id="topbarSub">Browse our skincare &amp; cosmetics catalog.</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- SHOP -->
+            <div class="section-card active" id="tab-shop">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="section-title mb-0">Browse Products</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search products by name or brand...">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3" id="productGrid"></div>
+            </div>
+
+            <!-- CART -->
+            <div class="section-card" id="tab-cart">
+                <div class="section-title">My Cart</div>
+                <div id="cartEmpty" class="empty-state" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;display:block;margin:0 auto 10px;color:#b9c2d4;"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg>
+                    Your cart is empty. <br><span style="font-size:0.85rem;">Go to Shop to add products.</span>
+                </div>
+                <div id="cartItems"></div>
+                <div id="cartFooter" style="display:none;">
+                    <div class="cart-total-row">
+                        <span>Total</span>
+                        <span id="cartTotal">$0.00</span>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn-clear-cart" onclick="clearCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6 7l1 13a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8l1-13"/></svg>Clear Cart</button>
+                        <button class="btn-checkout" id="btnCheckout" onclick="checkout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><path d="M20 6 9 17l-5-5"/></svg>Place Order</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORDERS -->
+            <div class="section-card" id="tab-orders">
+                <div class="section-title">My Order History</div>
+                <table class="table">
+                    <thead><tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody id="orderTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="ordersEmpty" style="display:none;">You haven't placed any orders yet.</div>
+            </div>
+
+            <!-- APPOINTMENTS -->
+            <div class="section-card" id="tab-appointments">
+                <div class="section-title">Book an Appointment</div>
+                <div class="row g-2 mb-4">
+                    <div class="col-md-4"><input type="date" class="form-control" id="apptDate"></div>
+                    <div class="col-md-3"><button class="btn btn-primary-blue w-100" onclick="bookAppointment()">+ Book Appointment</button></div>
+                </div>
+                <div class="section-title">My Appointment History</div>
+                <table class="table">
+                    <thead><tr><th>Order ID</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="appointmentTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="apptEmpty" style="display:none;">No appointments booked yet.</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API = "";
+
+const BOTTLE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3.5c0 .6.3 1.1.8 1.5l1.4 1c1 .8 1.6 1.9 1.6 3.2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.8c0-1.3.6-2.4 1.6-3.2l1.4-1c.5-.4.8-.9.8-1.5V3Z"/><path d="M7.5 14.5h9"/></svg>';
+
+function handleProductImageError(imgEl) {
+    const fallback = document.createElement("div");
+    fallback.className = "pimage pimage-fallback";
+    fallback.innerHTML = BOTTLE_SVG;
+    imgEl.replaceWith(fallback);
+}
+
+// ---- Auth guard ----
+if (sessionStorage.getItem("role") !== "Customer") {
+    window.location.href = "login.html";
+}
+const userId = sessionStorage.getItem("userId");
+let customerId = null;
+
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+// ---- Toast ----
+function toast(msg, green = false) {
+    const t = document.createElement("div");
+    t.className = "toast-msg" + (green ? " green" : "");
+    t.textContent = msg;
+    document.getElementById("toastContainer").appendChild(t);
+    setTimeout(() => t.remove(), 2800);
+}
+
+// ---- Tabs ----
+const tabMeta = {
+    shop:         ["Shop Products",       "Browse our skincare & cosmetics catalog."],
+    cart:         ["My Cart",             "Review items before placing your order."],
+    orders:       ["My Orders",           "Track your past purchases."],
+    appointments: ["My Appointments",     "Book and review your appointments."]
+};
+
+document.querySelectorAll(".nav-link-side").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link-side").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-card").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        const meta = tabMeta[btn.dataset.tab];
+        document.getElementById("topbarTitle").textContent = meta[0];
+        document.getElementById("topbarSub").textContent   = meta[1];
+        if (btn.dataset.tab === "orders")       loadOrders();
+        if (btn.dataset.tab === "appointments") loadAppointments();
+        if (btn.dataset.tab === "cart")         renderCart();
+    });
+});
+
+function goTab(name) {
+    document.querySelector(`[data-tab="${name}"]`).click();
+}
+
+// ---- Resolve customerId ----
+async function resolveCustomerId() {
+    const res = await fetch(`${API}/customers/by-user/${userId}`);
+    if (res.status === 404) {
+        document.querySelector(".content").innerHTML =
+            `<div class="section-card active"><div class="empty-state">
+                Your account doesn't have a customer profile yet.<br>
+                Please ask a manager to finish setting up your profile.
+             </div></div>`;
+        return false;
+    }
+    const data = await res.json();
+    customerId = data.customerId;
+    document.getElementById("sidebarName").textContent = data.fullName || "Customer";
+    return true;
+}
+
+// ---- Cart (stored in memory) ----
+// cart = [ { product, qty }, ... ]
+let cart = [];
+
+function cartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
+
+function updateCartBadge() {
+    const badge = document.getElementById("cartBadge");
+    const n = cartCount();
+    badge.textContent = n;
+    badge.style.display = n > 0 ? "inline-block" : "none";
+}
+
+function addToCart(product, qty) {
+    const existing = cart.find(i => i.product.id === product.id);
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        cart.push({ product, qty });
+    }
+    updateCartBadge();
+    toast(`Added ${qty}× ${product.name} to cart`, true);
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(i => i.product.id !== productId);
+    updateCartBadge();
+    renderCart();
+}
+
+function clearCart() {
+    cart = [];
+    updateCartBadge();
+    renderCart();
+}
+
+function renderCart() {
+    const container = document.getElementById("cartItems");
+    const emptyMsg  = document.getElementById("cartEmpty");
+    const footer    = document.getElementById("cartFooter");
+
+    if (cart.length === 0) {
+        container.innerHTML = "";
+        emptyMsg.style.display = "block";
+        footer.style.display   = "none";
+        return;
+    }
+
+    emptyMsg.style.display = "none";
+    footer.style.display   = "block";
+
+    let total = 0;
+    container.innerHTML = cart.map(item => {
+        const sub = item.product.price * item.qty;
+        total += sub;
+        return `
+        <div class="cart-item-row">
+            <div class="cart-item-name">
+                ${item.product.name}
+                <div class="cart-item-price">${item.product.brand} · $${item.product.price.toFixed(2)} each</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button class="qty-btn" onclick="changeCartQty(${item.product.id}, -1)">−</button>
+                <span style="font-weight:700;min-width:22px;text-align:center;">${item.qty}</span>
+                <button class="qty-btn" onclick="changeCartQty(${item.product.id}, 1)">+</button>
+            </div>
+            <div class="cart-item-sub">$${sub.toFixed(2)}</div>
+            <button class="btn-remove-item" onclick="removeFromCart(${item.product.id})" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:block;"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg></button>
+        </div>`;
+    }).join("");
+
+    document.getElementById("cartTotal").textContent = `$${total.toFixed(2)}`;
+}
+
+function changeCartQty(productId, delta) {
+    const item = cart.find(i => i.product.id === productId);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) removeFromCart(productId);
+    else { updateCartBadge(); renderCart(); }
+}
+
+// ---- Checkout ----
+async function checkout() {
+    if (!customerId || cart.length === 0) return;
+
+    const btn = document.getElementById("btnCheckout");
+    btn.disabled = true;
+    btn.textContent = "Placing order...";
+
+    const orderDate = new Date().toISOString().split("T")[0];
+    const items = cart.map(i => ({
+        productId: i.product.id,
+        quantity:  i.qty,
+        price:     i.product.price
+    }));
+
+    try {
+        const res = await fetch(`${API}/orders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ customerId, orderDate, items })
+        });
+        const data = await res.json();
+        if (data.orderId) {
+            toast(`Order #${data.orderId} placed successfully!`, true);
+            clearCart();
+            // switch to orders tab so they can see it
+            setTimeout(() => goTab("orders"), 600);
+        } else {
+            toast("Order failed. Please try again.");
+        }
+    } catch (err) {
+        toast("Could not connect to server.");
+    }
+
+    btn.disabled = false;
+    btn.textContent = "✅ Place Order";
+}
+
+// ---- Products ----
+let allProducts = [];
+
+async function loadProducts() {
+    const res = await fetch(`${API}/products`);
+    allProducts = await res.json();
+    renderProducts(allProducts);
+}
+
+// Populates the category dropdown from the same /categories list the
+// manager/admin maintain, so customers only ever see real categories.
+async function loadCategoryFilter() {
+    const select = document.getElementById("categoryFilter");
+    try {
+        const res = await fetch(`${API}/categories`);
+        const categories = await res.json();
+        select.innerHTML = `<option value="">All Categories</option>` +
+            categories.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+    } catch (err) {
+        // If /categories is unreachable for any reason, fall back to
+        // deriving the category list from whatever products are loaded,
+        // so the filter still works instead of staying empty.
+        const fromProducts = [...new Set(allProducts.map(p => p.category))].sort();
+        select.innerHTML = `<option value="">All Categories</option>` +
+            fromProducts.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+}
+
+function renderProducts(list) {
+    const grid = document.getElementById("productGrid");
+    const inStock = list.filter(p => p.quantity > 0);
+    if (inStock.length === 0) {
+        grid.innerHTML = `<div class="col-12"><div class="empty-state">No products available right now.</div></div>`;
+        return;
+    }
+    grid.innerHTML = inStock.map(p => {
+        const image = p.imageUrl
+            ? `<img src="${p.imageUrl}" alt="${p.name}" class="pimage" onerror="handleProductImageError(this)">`
+            : `<div class="pimage pimage-fallback">${BOTTLE_SVG}</div>`;
+        return `
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="product-card">
+                ${image}
+                <div class="pcategory">${p.category}</div>
+                <div class="pname">${p.name}</div>
+                <div class="pbrand">${p.brand}</div>
+                <div class="pprice">$${p.price.toFixed(2)}</div>
+                <div class="pstock">${p.quantity} in stock</div>
+                <div class="qty-row">
+                    <button class="qty-btn" onclick="adjustQty('qty_${p.id}', -1)">−</button>
+                    <input class="qty-input" id="qty_${p.id}" type="number" value="1" min="1" max="${p.quantity}">
+                    <button class="qty-btn" onclick="adjustQty('qty_${p.id}', 1)">+</button>
+                </div>
+                <button class="btn-add-cart" onclick="handleAddToCart(${p.id})">+ Add to Cart</button>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+function adjustQty(inputId, delta) {
+    const input = document.getElementById(inputId);
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(parseInt(input.max), val));
+    input.value = val;
+}
+
+function handleAddToCart(productId) {
+    const product = allProducts.find(p => p.id === productId);
+    if (!product) return;
+    const qtyInput = document.getElementById(`qty_${productId}`);
+    const qty = Math.max(1, parseInt(qtyInput.value) || 1);
+    addToCart(product, qty);
+    qtyInput.value = 1;
+}
+
+function applyShopFilters() {
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    const category = document.getElementById("categoryFilter").value;
+    let filtered = allProducts;
+    if (kw !== "") {
+        filtered = filtered.filter(p =>
+            p.name.toLowerCase().includes(kw) || p.brand.toLowerCase().includes(kw)
+        );
+    }
+    if (category !== "") {
+        filtered = filtered.filter(p => p.category === category);
+    }
+    renderProducts(filtered);
+}
+
+document.getElementById("searchInput").addEventListener("input", applyShopFilters);
+document.getElementById("categoryFilter").addEventListener("change", applyShopFilters);
+
+// ---- Orders ----
+async function loadOrders() {
+    if (!customerId) return;
+    const res    = await fetch(`${API}/orders/customer/${customerId}`);
+    const orders = await res.json();
+    const body   = document.getElementById("orderTableBody");
+    const empty  = document.getElementById("ordersEmpty");
+    body.innerHTML = "";
+    empty.style.display = orders.length === 0 ? "block" : "none";
+    orders.slice().reverse().forEach(o => {
+        const st = o.status || "Pending";
+        body.innerHTML += `
+            <tr>
+                <td>#${o.orderId}</td>
+                <td>${o.orderDate}</td>
+                <td style="font-weight:700;color:var(--blue)">$${o.totalAmount.toFixed(2)}</td>
+                <td><span class="status-pill status-${st.replace(/ /g,'-')}">${st}</span></td>
+            </tr>`;
+    });
+}
+
+// ---- Appointments ----
+async function loadAppointments() {
+    if (!customerId) return;
+    const res  = await fetch(`${API}/appointments/customer/${customerId}`);
+    const list = await res.json();
+    const body  = document.getElementById("appointmentTableBody");
+    const empty = document.getElementById("apptEmpty");
+    body.innerHTML = "";
+    empty.style.display = list.length === 0 ? "block" : "none";
+    list.forEach(a => {
+        body.innerHTML += `
+            <tr>
+                <td>${a.appointmentId}</td>
+                <td>${a.appointmentDate}</td>
+                <td><span class="status-pill status-${a.status}">${a.status}</span></td>
+            </tr>`;
+    });
+}
+
+async function bookAppointment() {
+    if (!customerId) return;
+    const dateInput = document.getElementById("apptDate");
+    const appointmentDate = dateInput.value;
+    if (!appointmentDate) { toast("Please pick a date first."); return; }
+    const today = new Date().toISOString().split("T")[0];
+    if (appointmentDate < today) { toast("Appointment date cannot be in the past."); return; }
+    const res = await fetch(`${API}/appointments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId, appointmentDate })
+    });
+    dateInput.value = "";
+    toast("Appointment booked!", true);
+    loadProducts();
+    document.getElementById("apptDate").min = new Date().toISOString().split("T")[0];
+}
+
+// ---- Init ----
+(async function init() {
+    const ok = await resolveCustomerId();
+    if (!ok) return;
+    loadProducts();
+    loadCategoryFilter();
+})();
+</script>
+</body>
+</html>

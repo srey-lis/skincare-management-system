@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manager Dashboard - Great Glow Skincare</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --navy: #0f1f3d;
+        --navy-light: #16294f;
+        --blue: #2563eb;
+        --blue-dark: #1d4ed8;
+        --blue-light: #eaf1fd;
+        --blue-soft: #dbe7fb;
+        --bg: #f4f7fc;
+        --text: #1c2536;
+        --text-soft: #5b6679;
+        --border: #e3e9f3;
+        --green: #16a34a;
+        --green-bg: #e8f7ee;
+        --amber: #d97706;
+        --amber-bg: #fef3e2;
+        --red: #dc2626;
+        --red-bg: #fdeaea;
+    }
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { background: var(--bg); min-height: 100vh; color: var(--text); margin: 0; }
+
+    /* ---------- Layout shell ---------- */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+        width: 250px; flex-shrink: 0;
+        background: var(--navy);
+        color: #cdd7ee;
+        display: flex; flex-direction: column;
+        position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar-brand {
+        display: flex; align-items: center; gap: 10px;
+        padding: 22px 22px 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand .logo-dot {
+        width: 34px; height: 34px; border-radius: 9px;
+        background: var(--blue);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; color: white; font-size: 0.95rem;
+    }
+    .sidebar-brand .brand-text { line-height: 1.15; }
+    .sidebar-brand .brand-text strong { display: block; color: #fff; font-size: 1rem; font-weight: 700; }
+    .sidebar-brand .brand-text span { font-size: 0.74rem; color: #8fa1c7; }
+
+    .sidebar-user {
+        padding: 16px 22px; font-size: 0.8rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        color: #8fa1c7;
+    }
+    .sidebar-user strong { color: #fff; display: block; font-size: 0.92rem; font-weight: 600; }
+
+    .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; }
+    .nav-link-side {
+        display: flex; align-items: center; gap: 11px;
+        padding: 10px 12px; border-radius: 10px;
+        color: #b7c2dd; font-weight: 500; font-size: 0.91rem;
+        cursor: pointer; margin-bottom: 3px; user-select: none;
+        transition: 0.15s;
+    }
+    .nav-link-side:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-link-side.active { background: var(--blue); color: #fff; }
+    .nav-link-side .ic { width: 18px; text-align: center; font-size: 1rem; }
+    .nav-link-side .ic svg { width: 18px; height: 18px; display: block; }
+
+    .sidebar-foot { padding: 14px 16px 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .btn-logout {
+        background: rgba(255,255,255,0.08); color: #fff; border: none;
+        border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 0.86rem;
+        width: 100%; text-align: left; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* ---------- Main column ---------- */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+        background: #fff; border-bottom: 1px solid var(--border);
+        padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar h5 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+    .topbar .sub { color: var(--text-soft); font-size: 0.83rem; margin-top: 2px; }
+
+    .content { padding: 26px 28px 40px; }
+
+    /* ---------- Cards ---------- */
+    .stat-card {
+        background: #fff; border: 1px solid var(--border); border-radius: 14px;
+        padding: 18px 18px; display: flex; flex-direction: column; gap: 10px;
+        height: 100%;
+    }
+    .stat-card .stat-top { display: flex; align-items: center; justify-content: space-between; }
+    .stat-icon {
+        width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 1.05rem; color: var(--navy);
+    }
+    .stat-icon svg { width: 19px; height: 19px; }
+    .stat-icon.blue, .stat-icon.amber, .stat-icon.green, .stat-icon.navy { background: #fff; color: var(--navy); }
+    .stat-tag {
+        font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
+        padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+    }
+    .stat-tag.blue { background: var(--blue-light); color: var(--blue); }
+    .stat-tag.amber { background: var(--amber-bg); color: var(--amber); }
+    .stat-tag.green { background: var(--green-bg); color: var(--green); }
+    .stat-number { font-size: 1.7rem; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-label { font-size: 0.82rem; color: var(--text-soft); font-weight: 500; }
+
+    .section-card {
+        background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+        display: none;
+    }
+    .section-card.active { display: block; }
+    .section-title { color: var(--text); font-weight: 700; font-size: 1.02rem; margin-bottom: 16px; }
+
+    /* ---------- Tables ---------- */
+    .table thead { background: var(--blue-light); color: var(--navy); }
+    .table thead th { font-weight: 600; font-size: 0.82rem; border-bottom: none; }
+    .table td { font-size: 0.88rem; vertical-align: middle; }
+    .table-warning { --bs-table-bg: var(--amber-bg) !important; }
+
+    /* ---------- Buttons & forms ---------- */
+    .btn-primary-blue {
+        background: var(--blue); border: none; color: #fff; font-weight: 600; border-radius: 9px;
+    }
+    .btn-primary-blue:hover { background: var(--blue-dark); color: #fff; }
+
+    .form-control, .form-select {
+        border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.9rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .order-item-row {
+        background: var(--blue-light); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
+    }
+
+    .status-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+    .status-Pending { background: var(--amber-bg); color: var(--amber); }
+    .status-Confirmed { background: var(--blue-light); color: var(--blue); }
+    .status-Completed { background: var(--green-bg); color: var(--green); }
+    .status-Cancelled { background: var(--red-bg); color: var(--red); }
+    .status-Preparing { background: #fef9e7; color: #b45309; }
+    .status-Out-for-Delivery { background: #eff6ff; color: #1d4ed8; }
+    .status-Delivered { background: var(--green-bg); color: var(--green); }
+
+    @media (max-width: 900px) {
+        .sidebar { position: fixed; left: -260px; z-index: 50; transition: 0.2s; }
+        .sidebar.open { left: 0; }
+        .app-shell { flex-direction: column; }
+    }
+
+    /* ---------- Bar chart (sales summary) ---------- */
+    .bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding: 0 4px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar { width: 100%; background: var(--blue); border-radius: 6px 6px 0 0; min-height: 4px; transition: 0.3s; }
+    .bar-label { font-size: 0.68rem; color: var(--text-soft); text-align: center; white-space: nowrap; }
+    .bar-val { font-size: 0.7rem; font-weight: 700; color: var(--blue); }
+    .empty-state { text-align: center; color: var(--text-soft); padding: 30px; font-size: 0.92rem; }
+
+    /* ---------- Language toggle / print / view toggle ---------- */
+    .lang-toggle-btn {
+        background: var(--blue-light); color: var(--blue); border: 1.5px solid var(--blue);
+        border-radius: 9px; padding: 7px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+    }
+    .lang-toggle-btn:hover { background: var(--blue); color: #fff; }
+    .print-btn {
+        background: var(--navy); color: #fff; border: none; border-radius: 9px;
+        padding: 9px 18px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px;
+    }
+    .print-btn:hover { background: #1d3a6b; }
+    .year-select { border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.88rem; padding: 6px 10px; }
+    .view-toggle { display: inline-flex; border: 1.5px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .view-toggle button { border: none; background: #fff; color: var(--text-soft); padding: 7px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .view-toggle button.active { background: var(--blue); color: #fff; }
+
+    #printReportArea { display: none; }
+    @media print {
+        .sidebar, .topbar, .print-btn, .lang-toggle-btn, .view-toggle, .year-select, .nav-link-side { display: none !important; }
+        .content { padding: 0 !important; }
+        .section-card { display: none !important; border: none !important; }
+        #printReportArea.printing { display: block !important; }
+        body { background: #fff !important; }
+    }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-dot">G</div>
+            <div class="brand-text">
+                <strong>Great Glow</strong>
+                <span data-i18n="brandManagerPanel">Manager Panel</span>
+            </div>
+        </div>
+        <div class="sidebar-user">
+            <span data-i18n="sidebarWelcome">Welcome back,</span>
+            <strong id="sidebarUserName">Manager</strong>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-link-side active" data-tab="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M10 19V5M16 19V13M22 19V8"/></svg></span> <span data-i18n="navDashboard">Dashboard</span></div>
+            <div class="nav-link-side" data-tab="customers"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 8.2a3 3 0 1 1 0-6"/><path d="M21 20c0-2.8-1.9-5-4.6-5.4"/></svg></span> <span data-i18n="navCustomers">Customers</span></div>
+            <div class="nav-link-side" data-tab="products"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3.5c0 .6.3 1.1.8 1.5l1.4 1c1 .8 1.6 1.9 1.6 3.2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.8c0-1.3.6-2.4 1.6-3.2l1.4-1c.5-.4.8-.9.8-1.5V3Z"/><path d="M7.5 14.5h9"/></svg></span> <span data-i18n="navProducts">Products</span></div>
+            <div class="nav-link-side" data-tab="appointments"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M7.5 13.5h2.5"/><path d="M7.5 17h2.5"/><path d="M14 13.5h2.5"/></svg></span> <span data-i18n="navAppointments">Appointments</span></div>
+            <div class="nav-link-side" data-tab="orders"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></span> <span data-i18n="navOrders">Manage Orders</span></div>
+            <div class="nav-link-side" data-tab="analytics"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16V9M12 16V5M17 16v-7"/></svg></span> <span data-i18n="navAnalytics">Analytics</span></div>
+        </nav>
+        <div class="sidebar-foot">
+            <button class="btn-logout" onclick="logout()"><span>&#8617;</span> <span data-i18n="logout">Logout</span></button>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-col">
+        <div class="topbar">
+            <div>
+                <h5 id="topbarTitle" data-i18n="navDashboard">Dashboard</h5>
+                <div class="sub" id="topbarSub" data-i18n="welcomeBack">Welcome back! Here's what's happening today.</div>
+            </div>
+            <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()">🇰🇭 ខ្មែរ</button>
+        </div>
+
+        <div class="content">
+
+            <!-- DASHBOARD -->
+            <div class="section-card active" id="tab-dashboard">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5V16l8.5 4.5L20.5 16V7.5"/><path d="M12 12v8.5"/></svg></div>
+                                <span class="stat-tag blue" data-i18n="tagAllTime">Total</span>
+                            </div>
+                            <div class="stat-number" id="dTotalProducts">0</div>
+                            <div class="stat-label" data-i18n="statTotalProducts">Total Products</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.7 2.7 18a1.6 1.6 0 0 0 1.4 2.4h15.8a1.6 1.6 0 0 0 1.4-2.4L13.4 3.7a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg></div>
+                                <span class="stat-tag amber" data-i18n="tagAlert">Alert</span>
+                            </div>
+                            <div class="stat-number" id="dLowStock">0</div>
+                            <div class="stat-label" data-i18n="statLowStock">Low Stock Items</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></div>
+                                <span class="stat-tag green" data-i18n="tagAllTime">All Time</span>
+                            </div>
+                            <div class="stat-number" id="dTotalOrders">0</div>
+                            <div class="stat-label" data-i18n="statTotalOrders">Total Orders</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <div class="stat-icon navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 8.2a3 3 0 1 1 0-6"/><path d="M21 20c0-2.8-1.9-5-4.6-5.4"/></svg></div>
+                                <span class="stat-tag blue" data-i18n="tagAllTime">Total</span>
+                            </div>
+                            <div class="stat-number" id="dTotalCustomers">0</div>
+                            <div class="stat-label" data-i18n="statCustomers">Total Customers</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="section-card active" style="padding:18px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="section-title mb-0" style="display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg> <span data-i18n="recentOrders">Recent Orders</span></div>
+                                <span class="text-primary fw-semibold" style="font-size:0.82rem; cursor:pointer;" onclick="goTab('orders')" data-i18n="viewAll">View All &rarr;</span>
+                            </div>
+                            <table class="table table-sm">
+                                <thead><tr><th data-i18n="thOrder">Order</th><th data-i18n="thCustomer">Customer</th><th data-i18n="thDate">Date</th><th data-i18n="thTotal">Total</th></tr></thead>
+                                <tbody id="dRecentOrders"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="section-card active" style="padding:18px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="section-title mb-0" style="display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;"><path d="M10.6 3.7 2.7 18a1.6 1.6 0 0 0 1.4 2.4h15.8a1.6 1.6 0 0 0 1.4-2.4L13.4 3.7a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg> Low Stock Alert</div>
+                                <span class="text-primary fw-semibold" style="font-size:0.82rem; cursor:pointer;" onclick="goTab('products')">Manage Stock &rarr;</span>
+                            </div>
+                            <table class="table table-sm">
+                                <thead><tr><th>Product</th><th>Qty</th></tr></thead>
+                                <tbody id="dLowStockTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMERS -->
+            <div class="section-card" id="tab-customers">
+                <div class="section-title">Manage Customers</div>
+                <form id="customerForm" class="row g-2 mb-3">
+                    <div class="col-md-2"><input type="text" class="form-control" id="custUsername" placeholder="Login Username" required></div>
+                    <div class="col-md-2"><input type="password" class="form-control" id="custPassword" placeholder="Login Password" required></div>
+                    <div class="col-md-2"><input type="text" class="form-control" id="custFullName" placeholder="Full Name" required></div>
+                    <div class="col-md-2"><input type="text" class="form-control" id="custPhone" placeholder="Phone"></div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="custGender">
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-primary-blue w-100">+ Add Customer</button></div>
+                </form>
+                <table class="table">
+                    <thead><tr><th>ID</th><th>Full Name</th><th>Phone</th><th>Gender</th><th>Actions</th></tr></thead>
+                    <tbody id="customerTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- PRODUCTS -->
+            <div class="section-card" id="tab-products">
+                <div class="section-title">Manage Products</div>
+                <form id="productForm" class="row g-2 mb-3">
+                    <input type="hidden" id="productId">
+                    <div class="col-md-2"><input type="text" class="form-control" id="name" placeholder="Name" required></div>
+                    <div class="col-md-2"><input type="text" class="form-control" id="brand" placeholder="Brand" required></div>
+                    <div class="col-md-2"><select class="form-select" id="category" required><option value="">Category...</option></select></div>
+                    <div class="col-md-2"><input type="number" step="0.01" min="0.1" class="form-control" id="price" placeholder="Price" required></div>
+                    <div class="col-md-1"><input type="number" class="form-control" min="1" id="quantity" placeholder="Qty" required></div>
+                    <div class="col-md-2"><input type="date" class="form-control" id="expiryDate" required></div>
+                    <div class="col-md-1"><button type="submit" class="btn btn-primary-blue w-100" id="submitBtn">Add</button></div>
+                    <div class="col-md-8">
+                        <input type="url" class="form-control" id="imageUrl" placeholder="Image URL (e.g. https://example.com/photo.jpg) — shown to customers in the shop">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-center gap-2">
+                        <img id="imagePreview" src="" alt="" style="display:none; width:38px; height:38px; object-fit:cover; border-radius:7px; border:1px solid var(--border);">
+                        <span class="text-muted" style="font-size:0.8rem;">Optional — leave blank to show a placeholder icon</span>
+                    </div>
+                </form>
+                <table class="table">
+                    <thead><tr><th>Image</th><th>ID</th><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Qty</th><th>Expiry</th><th>Actions</th></tr></thead>
+                    <tbody id="productTableBody"></tbody>
+                </table>
+            </div>
+
+
+            <!-- APPOINTMENTS -->
+            <div class="section-card" id="tab-appointments">
+                <div class="section-title">Manage Appointments</div>
+                <form id="appointmentForm" class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <select class="form-select" id="apptCustomer" required></select>
+                    </div>
+                    <div class="col-md-3"><input type="date" class="form-control" id="apptDate" required></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-primary-blue w-100">+ Book</button></div>
+                </form>
+                <table class="table">
+                    <thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Change Status</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="appointmentTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- ORDERS -->
+            <div class="section-card" id="tab-orders">
+                <!-- All Orders list -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="section-title mb-0">All Orders</div>
+                    <button class="btn btn-primary-blue btn-sm" onclick="toggleCreateOrder()">+ Create New Order</button>
+                </div>
+
+                <!-- Create Order (collapsed by default) -->
+                <div id="createOrderPanel" style="display:none; background:var(--blue-light); border-radius:12px; padding:18px; margin-bottom:20px;">
+                    <div class="section-title" style="margin-bottom:12px;">&#43; New Order</div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" style="font-size:0.82rem;">Customer</label>
+                            <select class="form-select" id="orderCustomer"></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" style="font-size:0.82rem;">Product</label>
+                            <select class="form-select" id="orderProduct"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold" style="font-size:0.82rem;">Qty</label>
+                            <input type="number" class="form-control" id="orderQty" placeholder="Qty" min="1" value="1">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-primary-blue w-100" onclick="addItemToCart()">+ Add Item</button>
+                        </div>
+                    </div>
+                    <div id="cartItems"></div>
+                    <div class="mt-2 mb-3 fw-bold">Total: $<span id="cartTotal">0.00</span></div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary-blue" onclick="submitOrder()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"><path d="M20 6 9 17l-5-5"/></svg>Submit Order</button>
+                        <button class="btn btn-secondary btn-sm" onclick="toggleCreateOrder()">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Orders table with status -->
+                <table class="table">
+                    <thead>
+                        <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="orderTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="ordersEmpty" style="display:none;">No orders yet.</div>
+            </div>
+
+            <!-- ANALYTICS (Sales Summary) -->
+            <div class="section-card" id="tab-analytics">
+                <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <div class="section-title mb-1" data-i18n="salesSummaryTitle">Sales Summary</div>
+                            <div style="color:var(--text-soft);font-size:0.85rem;" data-i18n="salesSummaryDesc">Track total sales by month and by year.</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="view-toggle">
+                                <button id="viewMonthlyBtn" class="active" data-i18n="viewMonthly" onclick="setSalesView('monthly')">Monthly (by year)</button>
+                                <button id="viewYearlyBtn" data-i18n="viewYearly" onclick="setSalesView('yearly')">Yearly</button>
+                            </div>
+                            <span id="yearPickerWrap">
+                                <label for="salesYearSelect" data-i18n="selectYear" style="font-size:0.85rem;color:var(--text-soft);">Year:</label>
+                                <select id="salesYearSelect" class="year-select" onchange="loadSalesSummary()"></select>
+                            </span>
+                            <button class="print-btn" onclick="printSalesReport()"><span data-i18n="btnPrintReport">🖨️ Print / Save PDF</span></button>
+                        </div>
+                    </div>
+                    <div id="salesChartTitle" style="font-weight:700;font-size:0.92rem;margin-bottom:14px;color:var(--text);"></div>
+                    <div class="bar-wrap" id="salesChart" style="height:180px;"></div>
+                    <div class="empty-state" id="salesEmpty" style="display:none;" data-i18n="noSalesData">No sales recorded for this period.</div>
+                    <table class="table mt-3" id="salesTable">
+                        <thead id="salesTableHead"></thead>
+                        <tbody id="salesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PRINT-ONLY SALES REPORT (hidden on screen, shown only via window.print()) -->
+            <div id="printReportArea">
+                <h3 id="printTitle" data-i18n="printReportTitle">Great Glow Skincare — Sales Report</h3>
+                <p id="printMeta" style="color:#555;font-size:0.9rem;"></p>
+                <table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+                    <thead id="printTableHead"></thead>
+                    <tbody id="printTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script>
+const API = "";
+
+if (sessionStorage.getItem("role") !== "Manager") {
+    window.location.href = "login.html";
+}
+
+function logout() {
+    const lang = sessionStorage.getItem("lang"); // keep language choice across logout
+    sessionStorage.clear();
+    if (lang) sessionStorage.setItem("lang", lang);
+    window.location.href = "login.html";
+}
+
+const titles = {
+    dashboard: ["navDashboard", "welcomeBack"],
+    customers: ["navCustomers", "subCustomers"],
+    products: ["navProducts", "subProducts"],
+    appointments: ["navAppointments", "subAppointments"],
+    orders: ["navOrders", "subOrders"],
+    analytics: ["navAnalytics", "salesSummaryDesc"]
+};
+
+function goTab(tab) {
+    document.querySelector(`.nav-link-side[data-tab="${tab}"]`).click();
+}
+
+document.querySelectorAll(".nav-link-side").forEach(link => {
+    link.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link-side").forEach(l => l.classList.remove("active"));
+        document.querySelectorAll(".section-card").forEach(c => c.classList.remove("active"));
+        link.classList.add("active");
+        document.getElementById("tab-" + link.dataset.tab).classList.add("active");
+        const meta = titles[link.dataset.tab];
+        document.getElementById("topbarTitle").textContent = t(meta[0]);
+        document.getElementById("topbarSub").textContent = t(meta[1]);
+        if (link.dataset.tab === "appointments") loadAppointments();
+        if (link.dataset.tab === "orders") { loadOrderDropdowns(); loadOrders(); }
+        if (link.dataset.tab === "dashboard") loadDashboard();
+        if (link.dataset.tab === "analytics") loadSalesSummary();
+    });
+});
+
+// ---------- Customers ----------
+let allCustomers = [];
+
+async function loadCustomers() {
+    const res = await fetch(`${API}/customers`);
+    allCustomers = await res.json();
+    const body = document.getElementById("customerTableBody");
+    body.innerHTML = "";
+    allCustomers.forEach(c => {
+        body.innerHTML += `
+            <tr>
+                <td>${c.customerId}</td><td>${c.fullName}</td><td>${c.phone || "-"}</td><td>${c.gender}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="deleteCustomer(${c.customerId})">Delete</button></td>
+            </tr>`;
+    });
+    loadApptDropdown();
+    loadOrderDropdowns();
+}
+
+document.getElementById("customerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("custUsername").value;
+    const password = document.getElementById("custPassword").value;
+    const fullName = document.getElementById("custFullName").value;
+    const phone    = document.getElementById("custPhone").value;
+    const gender   = document.getElementById("custGender").value;
+
+    // Step 1: create a login account with role=Customer
+    const regRes = await fetch(`${API}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, role: "Customer" })
+    });
+    const regData = await regRes.json();
+    if (!regData.success) {
+        alert("Failed to create login account. Username may already exist.");
+        return;
+    }
+
+    // Step 2: look up the newly created userId by username
+    const usersRes = await fetch(`${API}/users/by-username/${encodeURIComponent(username)}`);
+    if (!usersRes.ok) {
+        alert("Account created but could not find userId. Please refresh Customers.");
+        e.target.reset();
+        loadCustomers();
+        return;
+    }
+    const userData = await usersRes.json();
+    const userId = userData.userId;
+
+    // Step 3: create the customer profile linked to that userId
+    await fetch(`${API}/customers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, fullName, phone, gender })
+    });
+
+    e.target.reset();
+    loadCustomers();
+});
+
+async function deleteCustomer(id) {
+    if (!confirm("Delete this customer?")) return;
+    await fetch(`${API}/customers/${id}`, { method: "DELETE" });
+    loadCustomers();
+}
+
+// ---------- Products ----------
+let editingId = null;
+const productForm = document.getElementById("productForm");
+
+async function loadProducts() {
+    const res = await fetch(`${API}/products`);
+    const products = await res.json();
+    const body = document.getElementById("productTableBody");
+    body.innerHTML = "";
+    products.forEach(p => {
+        const low = p.quantity <= 5;
+        const bottleSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><path d="M9 3h6v3.5c0 .6.3 1.1.8 1.5l1.4 1c1 .8 1.6 1.9 1.6 3.2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.8c0-1.3.6-2.4 1.6-3.2l1.4-1c.5-.4.8-.9.8-1.5V3Z"/><path d="M7.5 14.5h9"/></svg>`;
+        const thumb = p.imageUrl
+            ? `<img src="${p.imageUrl}" alt="${p.name}" style="width:40px;height:40px;object-fit:cover;border-radius:7px;border:1px solid var(--border);" onerror="this.onerror=null;this.src='';this.style.display='none';this.nextElementSibling.style.display='flex';">
+               <div style="display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--navy);align-items:center;justify-content:center;">${bottleSvg}</div>`
+            : `<div style="width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;">${bottleSvg}</div>`;
+        body.innerHTML += `
+            <tr class="${low ? 'table-warning' : ''}">
+                <td>${thumb}</td>
+                <td>${p.id}</td><td>${p.name}</td><td>${p.brand}</td><td>${p.category}</td>
+                <td>$${p.price.toFixed(2)}</td><td>${p.quantity} ${low ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='width:13px;height:13px;vertical-align:-1px;color:var(--amber);'><path d='M10.6 3.7 2.7 18a1.6 1.6 0 0 0 1.4 2.4h15.8a1.6 1.6 0 0 0 1.4-2.4L13.4 3.7a1.6 1.6 0 0 0-2.8 0Z'/><path d='M12 9.5v4.2'/><path d='M12 17h.01'/></svg>" : ""}</td><td>${p.expiryDate}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">Delete</button>
+                </td>
+            </tr>`;
+    });
+    loadDashboard();
+}
+
+productForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const priceVal = parseFloat(document.getElementById("price").value);
+    const qtyVal = parseInt(document.getElementById("quantity").value);
+    const expiryVal = document.getElementById("expiryDate").value;
+    const today = new Date().toISOString().split("T")[0];
+    if (priceVal <= 0) { alert("Price must be greater than 0."); return; }
+    if (qtyVal < 1)    { alert("Quantity must be at least 1."); return; }
+    if (expiryVal < today) { alert("Expiry date cannot be in the past."); return; }
+    const data = {
+        name: document.getElementById("name").value,
+        brand: document.getElementById("brand").value,
+        category: document.getElementById("category").value,
+        price: parseFloat(document.getElementById("price").value),
+        quantity: parseInt(document.getElementById("quantity").value),
+        expiryDate: document.getElementById("expiryDate").value,
+        imageUrl: document.getElementById("imageUrl").value.trim()
+    };
+    if (editingId) {
+        await fetch(`${API}/products/${editingId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        logActivity("Update Product", `Updated product: ${data.name}`);
+        editingId = null;
+        document.getElementById("submitBtn").textContent = "Add";
+    } else {
+        await fetch(`${API}/products`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        logActivity("Add Product", `Added product: ${data.name}`);
+    }
+    productForm.reset();
+    document.getElementById("imagePreview").style.display = "none";
+    loadProducts();
+});
+
+function editProduct(p) {
+    editingId = p.id;
+    document.getElementById("name").value = p.name;
+    document.getElementById("brand").value = p.brand;
+    document.getElementById("category").value = p.category;
+    document.getElementById("price").value = p.price;
+    document.getElementById("quantity").value = p.quantity;
+    document.getElementById("expiryDate").value = p.expiryDate;
+    document.getElementById("imageUrl").value = p.imageUrl || "";
+    const preview = document.getElementById("imagePreview");
+    if (p.imageUrl) {
+        preview.src = p.imageUrl;
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+    }
+    document.getElementById("submitBtn").textContent = "Update";
+}
+
+// Live-preview the image as the manager types/pastes a URL
+document.getElementById("imageUrl").addEventListener("input", (e) => {
+    const preview = document.getElementById("imagePreview");
+    const url = e.target.value.trim();
+    if (url) {
+        preview.src = url;
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+    }
+});
+
+async function deleteProduct(id) {
+    if (!confirm("Delete this product?")) return;
+    await fetch(`${API}/products/${id}`, { method: "DELETE" });
+    logActivity("Delete Product", `Deleted product ID: ${id}`);
+    loadProducts();
+}
+
+// ---------- Appointments ----------
+async function loadApptDropdown() {
+    const select = document.getElementById("apptCustomer");
+    select.innerHTML = allCustomers.map(c => `<option value="${c.customerId}">${c.fullName}</option>`).join("");
+}
+
+async function loadAppointments() {
+    // Always refresh customers first so name lookup is reliable
+    if (allCustomers.length === 0) {
+        const cr = await fetch(`${API}/customers`);
+        allCustomers = await cr.json();
+    }
+    const res = await fetch(`${API}/appointments`);
+    const list = await res.json();
+    const body = document.getElementById("appointmentTableBody");
+    body.innerHTML = "";
+    if (list.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">No appointments yet.</td></tr>`;
+        return;
+    }
+    list.forEach(a => {
+        const cust = allCustomers.find(c => c.customerId === a.customerId);
+        body.innerHTML += `
+            <tr>
+                <td>${a.appointmentId}</td>
+                <td>${cust ? cust.fullName : ("Customer #" + a.customerId)}</td>
+                <td>${a.appointmentDate}</td>
+                <td>
+                    <select class="form-select form-select-sm" onchange="updateApptStatus(${a.appointmentId}, this.value)">
+                        ${["Pending","Confirmed","Completed","Cancelled"].map(s => `<option value="${s}" ${s===a.status?"selected":""}>${s}</option>`).join("")}
+                    </select>
+                </td>
+                <td><span class="status-pill status-${a.status}">${a.status}</span></td>
+                <td><button class="btn btn-sm btn-danger" onclick="deleteAppt(${a.appointmentId})">Delete</button></td>
+            </tr>`;
+    });
+}
+
+document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const customerId = document.getElementById("apptCustomer").value;
+    const appointmentDate = document.getElementById("apptDate").value;
+    const today = new Date().toISOString().split("T")[0];
+    if (appointmentDate < today) { alert("Appointment date cannot be in the past."); return; }
+    await fetch(`${API}/appointments`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId: parseInt(customerId), appointmentDate })
+    });
+    e.target.reset();
+    loadAppointments();
+});
+
+async function updateApptStatus(id, status) {
+    await fetch(`${API}/appointments/${id}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status })
+    });
+    loadAppointments();
+}
+async function deleteAppt(id) {
+    if (!confirm("Delete this appointment?")) return;
+    await fetch(`${API}/appointments/${id}`, { method: "DELETE" });
+    loadAppointments();
+}
+
+// ---------- Orders ----------
+let cart = [];
+let allProductsForOrder = [];
+
+async function loadOrderDropdowns() {
+    const custSelect = document.getElementById("orderCustomer");
+    custSelect.innerHTML = allCustomers.map(c => `<option value="${c.customerId}">${c.fullName}</option>`).join("");
+
+    const res = await fetch(`${API}/products`);
+    allProductsForOrder = await res.json();
+    const prodSelect = document.getElementById("orderProduct");
+    prodSelect.innerHTML = allProductsForOrder.map(p => `<option value="${p.id}">${p.name} - $${p.price.toFixed(2)}</option>`).join("");
+}
+
+function addItemToCart() {
+    const productId = parseInt(document.getElementById("orderProduct").value);
+    const qty = parseInt(document.getElementById("orderQty").value);
+    const product = allProductsForOrder.find(p => p.id === productId);
+    if (!product || qty < 1) return;
+
+    cart.push({ productId, name: product.name, price: product.price, quantity: qty });
+    renderCart();
+}
+
+function renderCart() {
+    const container = document.getElementById("cartItems");
+    container.innerHTML = "";
+    let total = 0;
+    cart.forEach((item, i) => {
+        total += item.price * item.quantity;
+        container.innerHTML += `
+            <div class="order-item-row d-flex justify-content-between align-items-center">
+                <span>${item.name} x${item.quantity} — $${(item.price * item.quantity).toFixed(2)}</span>
+                <button class="btn btn-sm btn-danger" onclick="removeCartItem(${i})">Remove</button>
+            </div>`;
+    });
+    document.getElementById("cartTotal").textContent = total.toFixed(2);
+}
+
+function removeCartItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+async function submitOrder() {
+    if (cart.length === 0) { alert("Add at least one item to the order."); return; }
+    const customerId = parseInt(document.getElementById("orderCustomer").value);
+    const orderDate = new Date().toISOString().split("T")[0];
+
+    const items = cart.map(item => ({ productId: item.productId, quantity: item.quantity, price: item.price }));
+
+    await fetch(`${API}/orders`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId, orderDate, items })
+    });
+
+    cart = [];
+    renderCart();
+    loadOrders();
+    loadOrderDropdowns(); // refresh stock numbers
+    loadDashboard();
+    alert("Order created successfully!");
+}
+
+async function loadOrders() {
+    if (allCustomers.length === 0) {
+        const cr = await fetch(`${API}/customers`);
+        allCustomers = await cr.json();
+    }
+    const res = await fetch(`${API}/orders`);
+    const orders = await res.json();
+    const body = document.getElementById("orderTableBody");
+    const empty = document.getElementById("ordersEmpty");
+    body.innerHTML = "";
+    if (orders.length === 0) {
+        empty.style.display = "block";
+        return orders;
+    }
+    empty.style.display = "none";
+    orders.forEach(o => {
+        const cust = allCustomers.find(c => c.customerId === o.customerId);
+        const st = o.status || "Pending";
+        body.innerHTML += `
+            <tr>
+                <td>#${o.orderId}</td>
+                <td>${cust ? cust.fullName : ("Customer #" + o.customerId)}</td>
+                <td>${o.orderDate}</td>
+                <td style="font-weight:700;">$${o.totalAmount.toFixed(2)}</td>
+                <td>
+                    <select class="form-select form-select-sm" style="min-width:160px;" onchange="updateOrderStatus(${o.orderId}, this.value)">
+                        ${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${s===st?"selected":""}>${s}</option>`).join("")}
+                    </select>
+                </td>
+                <td><span class="status-pill status-${st.replace(/ /g,'-')}">${st}</span></td>
+            </tr>`;
+    });
+    return orders;
+}
+
+function toggleCreateOrder() {
+    const panel = document.getElementById("createOrderPanel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+    if (panel.style.display === "block") loadOrderDropdowns();
+}
+
+async function updateOrderStatus(orderId, status) {
+    await fetch(`${API}/orders/${orderId}`, {
+        method: "PUT", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ status })
+    });
+    loadOrders();
+}
+
+// ---------- Dashboard ----------
+async function loadDashboard() {
+    const res = await fetch(`${API}/reports`);
+    const data = await res.json();
+    document.getElementById("dTotalProducts").textContent = data.totalProducts;
+    document.getElementById("dLowStock").textContent = data.lowStockCount;
+    document.getElementById("dTotalCustomers").textContent = data.totalCustomers;
+
+    const ordersRes = await fetch(`${API}/orders`);
+    const orders = await ordersRes.json();
+    document.getElementById("dTotalOrders").textContent = orders.length;
+
+    const recentBody = document.getElementById("dRecentOrders");
+    recentBody.innerHTML = "";
+    orders.slice(-5).reverse().forEach(o => {
+        const cust = allCustomers.find(c => c.customerId === o.customerId);
+        recentBody.innerHTML += `
+            <tr>
+                <td>#${o.orderId}</td><td>${cust ? cust.fullName : o.customerId}</td>
+                <td>${o.orderDate}</td><td>$${o.totalAmount.toFixed(2)}</td>
+            </tr>`;
+    });
+    if (orders.length === 0) {
+        recentBody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No orders yet</td></tr>`;
+    }
+
+    const prodRes = await fetch(`${API}/products`);
+    const products = await prodRes.json();
+    const lowStockBody = document.getElementById("dLowStockTable");
+    lowStockBody.innerHTML = "";
+    const lowItems = products.filter(p => p.quantity <= 5);
+    lowItems.forEach(p => {
+        lowStockBody.innerHTML += `<tr><td>${p.name}</td><td><span class="status-pill status-Pending">${p.quantity} left</span></td></tr>`;
+    });
+    if (lowItems.length === 0) {
+        lowStockBody.innerHTML = `<tr><td colspan="2" class="text-center text-muted py-3">All stock levels healthy</td></tr>`;
+    }
+}
+
+// ---------- Categories (for product form dropdown) ----------
+async function loadCategories() {
+    const res = await fetch(`${API}/categories`);
+    const cats = await res.json();
+    const sel = document.getElementById("category");
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Category...</option>';
+    cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = c.name;
+        if (c.name === current) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+// ---------- Activity Logger ----------
+const managerUsername = sessionStorage.getItem("username") || "Manager";
+const managerUserId   = parseInt(sessionStorage.getItem("userId") || "0");
+
+async function logActivity(action, detail = "") {
+    await fetch(`${API}/logs`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ userId: managerUserId, username: managerUsername, action, detail })
+    });
+}
+
+// ---------- Sales Summary (monthly / yearly chart + print report) ----------
+let salesView = "monthly";      // "monthly" or "yearly"
+let lastSalesData = null;       // cached so language switches can redraw without refetching
+
+function setSalesView(view) {
+    salesView = view;
+    document.getElementById("viewMonthlyBtn").classList.toggle("active", view === "monthly");
+    document.getElementById("viewYearlyBtn").classList.toggle("active", view === "yearly");
+    document.getElementById("yearPickerWrap").style.display = view === "monthly" ? "inline-flex" : "none";
+    renderSalesSummary();
+}
+
+async function loadSalesSummary() {
+    const yearSelect = document.getElementById("salesYearSelect");
+    const chosenYear = yearSelect.value || "";
+    const url = chosenYear ? `${API}/analytics/sales-summary?year=${chosenYear}` : `${API}/analytics/sales-summary`;
+    const data = await fetch(url).then(r => r.json());
+    lastSalesData = data;
+
+    // Populate the year dropdown once we know which years actually have orders.
+    if (yearSelect.options.length === 0 || !chosenYear) {
+        const years = data.availableYears && data.availableYears.length ? data.availableYears : [data.year];
+        yearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+        yearSelect.value = data.year;
+    }
+
+    renderSalesSummary();
+}
+
+// Builds the bar chart + table from the last-loaded data, in the current
+// language and current view (monthly vs yearly). Called again on language
+// switch so the chart's text updates without a new network request.
+function renderSalesSummary() {
+    if (!lastSalesData) return;
+    const data = lastSalesData;
+    const chart = document.getElementById("salesChart");
+    const empty = document.getElementById("salesEmpty");
+    const titleEl = document.getElementById("salesChartTitle");
+    const theadEl = document.getElementById("salesTableHead");
+    const tbodyEl = document.getElementById("salesTableBody");
+    chart.innerHTML = "";
+
+    const rows = salesView === "monthly" ? data.monthly : data.yearly;
+    const hasAnySales = rows.some(r => r.revenue > 0);
+
+    titleEl.textContent = salesView === "monthly"
+        ? `${t("monthlySalesTitle")} ${data.year}`
+        : t("yearlySalesTitle");
+
+    empty.style.display = hasAnySales ? "none" : "block";
+
+    if (hasAnySales) {
+        const maxRev = Math.max(...rows.map(r => r.revenue), 1);
+        rows.forEach(r => {
+            const pct = Math.round((r.revenue / maxRev) * 150);
+            const label = salesView === "monthly" ? r.month : r.year;
+            chart.innerHTML += `
+                <div class="bar-col">
+                    <div class="bar-val">$${r.revenue.toFixed(0)}</div>
+                    <div class="bar" style="height:${pct}px;" title="${r.orderCount} ${t('colOrders')}"></div>
+                    <div class="bar-label">${label}</div>
+                </div>`;
+        });
+    }
+
+    // Underlying table (also doubles as the data source for the printed report)
+    const periodLabel = salesView === "monthly" ? t("colMonth") : t("colYear");
+    theadEl.innerHTML = `<tr><th>${periodLabel}</th><th>${t("colOrders")}</th><th>${t("colRevenue")}</th></tr>`;
+    tbodyEl.innerHTML = rows.map(r => `
+        <tr>
+            <td>${salesView === "monthly" ? r.month : r.year}</td>
+            <td>${r.orderCount}</td>
+            <td style="font-weight:700;color:var(--green)">$${r.revenue.toFixed(2)}</td>
+        </tr>`).join("");
+}
+
+// Fills the hidden #printReportArea with the same rows currently on screen,
+// then opens the browser print dialog. The @media print CSS rule hides
+// everything else (sidebar, buttons, other tabs) so only the report prints —
+// from there the person can pick "Save as PDF" as the printer destination.
+function printSalesReport() {
+    if (!lastSalesData) return;
+    const periodLabel = salesView === "monthly" ? t("colMonth") : t("colYear");
+    const periodValue = salesView === "monthly" ? `${t("monthlySalesTitle")} ${lastSalesData.year}` : t("yearlySalesTitle");
+
+    document.getElementById("printMeta").innerHTML =
+        `${t("printGeneratedOn")} ${new Date().toLocaleString()}<br>${t("printPeriod")} ${periodValue}`;
+    document.getElementById("printTableHead").innerHTML =
+        `<tr><th>${periodLabel}</th><th>${t("colOrders")}</th><th>${t("colRevenue")}</th></tr>`;
+
+    const rows = salesView === "monthly" ? lastSalesData.monthly : lastSalesData.yearly;
+    document.getElementById("printTableBody").innerHTML = rows.map(r => `
+        <tr>
+            <td>${salesView === "monthly" ? r.month : r.year}</td>
+            <td>${r.orderCount}</td>
+            <td>$${r.revenue.toFixed(2)}</td>
+        </tr>`).join("");
+
+    const area = document.getElementById("printReportArea");
+    area.classList.add("printing");
+    window.print();
+    area.classList.remove("printing");
+}
+
+// Topbar title/sub are set dynamically via JS (not data-i18n), so refresh
+// them on language switch based on whichever tab is currently active.
+document.addEventListener("languagechanged", () => {
+    const activeTab = document.querySelector(".nav-link-side.active");
+    if (activeTab) {
+        const meta = titles[activeTab.dataset.tab];
+        document.getElementById("topbarTitle").textContent = t(meta[0]);
+        document.getElementById("topbarSub").textContent = t(meta[1]);
+    }
+    if (document.getElementById("tab-analytics").classList.contains("active")) {
+        renderSalesSummary();
+    }
+});
+
+// ---------- Init ----------
+(async function init() {
+    await loadCustomers();
+    await loadProducts();
+    await loadCategories();
+    await loadDashboard();
+})();
+</script>
+
+</body>
+</html>

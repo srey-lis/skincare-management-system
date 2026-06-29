@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard - Great Glow Skincare</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f1f3d;--blue:#2563eb;--blue-dark:#1d4ed8;--blue-light:#eaf1fd;--bg:#f4f7fc;--text:#1c2536;--text-soft:#5b6679;--border:#e3e9f3;--green:#16a34a;--green-bg:#e8f7ee;--amber:#d97706;--amber-bg:#fef3e2;--red:#dc2626;--red-bg:#fdeaea;}
+*{font-family:'Inter',sans-serif;box-sizing:border-box;}
+body{background:var(--bg);min-height:100vh;color:var(--text);margin:0;}
+.app-shell{display:flex;min-height:100vh;}
+.sidebar{width:250px;flex-shrink:0;background:var(--navy);color:#cdd7ee;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sidebar-brand .logo-dot{width:34px;height:34px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:0.95rem;}
+.sidebar-brand .brand-text strong{display:block;color:#fff;font-size:1rem;font-weight:700;}
+.sidebar-brand .brand-text span{font-size:0.74rem;color:#8fa1c7;}
+.sidebar-user{padding:16px 22px;font-size:0.8rem;border-bottom:1px solid rgba(255,255,255,0.08);color:#8fa1c7;}
+.sidebar-user strong{color:#fff;display:block;font-size:0.92rem;font-weight:600;}
+.sidebar-nav{flex:1;padding:14px 12px;overflow-y:auto;}
+.nav-section{font-size:0.68rem;font-weight:700;letter-spacing:0.08em;color:#5b7199;padding:10px 12px 4px;text-transform:uppercase;}
+.nav-link-side{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#b7c2dd;font-weight:500;font-size:0.91rem;cursor:pointer;margin-bottom:3px;user-select:none;transition:0.15s;}
+.nav-link-side:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.nav-link-side.active{background:var(--blue);color:#fff;}
+.nav-link-side .ic{width:18px;text-align:center;font-size:1rem;}
+.nav-link-side .ic svg{width:17px;height:17px;display:block;}
+.sidebar-foot{padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,0.08);}
+.btn-logout{background:rgba(255,255,255,0.08);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:600;font-size:0.86rem;width:100%;text-align:left;display:flex;align-items:center;gap:8px;}
+.btn-logout:hover{background:rgba(255,255,255,0.16);color:#fff;}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;}
+.topbar h5{margin:0;font-weight:700;font-size:1.05rem;}
+.topbar .sub{color:var(--text-soft);font-size:0.83rem;margin-top:2px;}
+.content{padding:26px 28px 40px;}
+.section-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;display:none;}
+.section-card.active{display:block;}
+.section-title{color:var(--text);font-weight:700;font-size:1.02rem;margin-bottom:16px;}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;height:100%;}
+.stat-top{display:flex;align-items:center;justify-content:space-between;}
+.stat-icon{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--navy);}
+.stat-icon svg{width:19px;height:19px;}
+.stat-tag{font-size:0.68rem;font-weight:700;letter-spacing:0.03em;padding:3px 9px;border-radius:999px;text-transform:uppercase;}
+.stat-tag.blue{background:var(--blue-light);color:var(--blue);}
+.stat-tag.amber{background:var(--amber-bg);color:var(--amber);}
+.stat-tag.green{background:var(--green-bg);color:var(--green);}
+.stat-tag.red{background:var(--red-bg);color:var(--red);}
+.stat-number{font-size:1.7rem;font-weight:800;color:var(--text);line-height:1;}
+.stat-label{font-size:0.82rem;color:var(--text-soft);font-weight:500;}
+.table thead{background:var(--blue-light);color:var(--navy);}
+.table thead th{font-weight:600;font-size:0.82rem;border-bottom:none;}
+.table td{font-size:0.88rem;vertical-align:middle;}
+.btn-primary-blue{background:var(--blue);border:none;color:#fff;font-weight:600;border-radius:9px;}
+.btn-primary-blue:hover{background:var(--blue-dark);color:#fff;}
+.form-control,.form-select{border:1.5px solid var(--border);border-radius:9px;font-size:0.9rem;}
+.form-control:focus,.form-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.14);}
+.status-pill{padding:3px 11px;border-radius:999px;font-size:0.76rem;font-weight:600;}
+.pill-blue{background:var(--blue-light);color:var(--blue);}
+.pill-green{background:var(--green-bg);color:var(--green);}
+.pill-amber{background:var(--amber-bg);color:var(--amber);}
+.empty-state{text-align:center;color:var(--text-soft);padding:30px;font-size:0.92rem;}
+/* Bar chart */
+.bar-wrap{display:flex;align-items:flex-end;gap:8px;height:140px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;background:var(--blue);border-radius:6px 6px 0 0;min-height:4px;transition:0.3s;}
+.bar-label{font-size:0.68rem;color:var(--text-soft);text-align:center;white-space:nowrap;}
+.bar-val{font-size:0.7rem;font-weight:700;color:var(--blue);}
+.export-btn{background:var(--green-bg);color:var(--green);border:1.5px solid #bbf7d0;border-radius:9px;padding:9px 18px;font-weight:700;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+.export-btn:hover{background:#bbf7d0;}
+.log-action{display:inline-block;padding:2px 9px;border-radius:999px;font-size:0.75rem;font-weight:600;}
+.log-Login{background:var(--green-bg);color:var(--green);}
+.log-Add-Product,.log-Update-Product{background:var(--blue-light);color:var(--blue);}
+.log-Delete-Product,.log-Delete-Customer{background:var(--red-bg);color:var(--red);}
+.lang-toggle-btn{background:var(--blue-light);color:var(--blue);border:1.5px solid var(--blue);border-radius:9px;padding:7px 14px;font-weight:700;font-size:0.85rem;cursor:pointer;white-space:nowrap;}
+.lang-toggle-btn:hover{background:var(--blue);color:#fff;}
+.print-btn{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 18px;font-weight:700;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+.print-btn:hover{background:#1d3a6b;}
+.year-select{border:1.5px solid var(--border);border-radius:9px;font-size:0.88rem;padding:6px 10px;}
+.view-toggle{display:inline-flex;border:1.5px solid var(--border);border-radius:9px;overflow:hidden;}
+.view-toggle button{border:none;background:#fff;color:var(--text-soft);padding:7px 16px;font-weight:600;font-size:0.85rem;cursor:pointer;}
+.view-toggle button.active{background:var(--blue);color:#fff;}
+#printReportArea{display:none;}
+@media print{
+  .sidebar,.topbar,.print-btn,.lang-toggle-btn,.view-toggle,.year-select,.nav-link-side{display:none !important;}
+  .content{padding:0 !important;}
+  .section-card{display:none !important;border:none !important;}
+  #printReportArea.printing{display:block !important;}
+  body{background:#fff !important;}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo-dot">G</div>
+        <div class="brand-text"><strong>Great Glow</strong><span data-i18n="brandAdminPanel">Admin Panel</span></div>
+    </div>
+    <div class="sidebar-user"><span data-i18n="sidebarSignedInAdmin">Signed in as</span> <strong>Administrator</strong></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section" data-i18n="navSection_overview">Overview</div>
+        <div class="nav-link-side active" data-tab="overview"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M10 19V5M16 19V13M22 19V8"/></svg></span> <span data-i18n="navDashboard">Dashboard</span></div>
+        <div class="nav-section" data-i18n="navSection_mgmt">Management</div>
+        <div class="nav-link-side" data-tab="managers"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></span> <span data-i18n="navManagers">Manager Accounts</span></div>
+        <div class="nav-link-side" data-tab="categories"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.6 2.5h-5.1L3 6v5.1L12.9 21l8.1-8.1L11.6 2.5Z"/><circle cx="7.8" cy="7.8" r="1.1"/></svg></span> <span data-i18n="navCategories">Product Categories</span></div>
+        <div class="nav-section" data-i18n="navSection_reports">Reports</div>
+        <div class="nav-link-side" data-tab="analytics"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/></svg></span> <span data-i18n="navAnalytics">Analytics</span></div>
+        <div class="nav-link-side" data-tab="export"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span> <span data-i18n="navExport">Export Data</span></div>
+        <div class="nav-link-side" data-tab="logs"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5"/><path d="M8.5 10h7"/><path d="M8.5 13.5h7"/><path d="M8.5 17h4.5"/></svg></span> <span data-i18n="navLogs">Activity Logs</span></div>
+    </nav>
+    <div class="sidebar-foot">
+        <button class="btn-logout" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> <span data-i18n="logout">Logout</span></button>
+    </div>
+</aside>
+
+<div class="main-col">
+    <div class="topbar">
+        <div>
+            <h5 id="topbarTitle" data-i18n="title_overview">Dashboard Overview</h5>
+            <div class="sub" id="topbarSub" data-i18n="sub_overview">System-wide stats and quick summary.</div>
+        </div>
+        <button class="lang-toggle-btn" id="langToggleBtn" onclick="toggleLanguage()">🇰🇭 ខ្មែរ</button>
+    </div>
+    <div class="content">
+
+        <!-- OVERVIEW -->
+        <div class="section-card active" id="tab-overview">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-sm-6"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5L12 12 3.5 7.5Z"/><path d="M3.5 7.5V16l8.5 4.5L20.5 16V7.5"/><path d="M12 12v8.5"/></svg></div><span class="stat-tag blue" data-i18n="tagProducts">Products</span></div><div class="stat-number" id="ov-products">0</div><div class="stat-label" data-i18n="statTotalProducts">Total Products</div></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.7 2.7 18a1.6 1.6 0 0 0 1.4 2.4h15.8a1.6 1.6 0 0 0 1.4-2.4L13.4 3.7a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg></div><span class="stat-tag amber" data-i18n="tagAlert">Alert</span></div><div class="stat-number" id="ov-lowstock">0</div><div class="stat-label" data-i18n="statLowStock">Low Stock Items</div></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></div><span class="stat-tag blue" data-i18n="tagStaff">Staff</span></div><div class="stat-number" id="ov-managers">0</div><div class="stat-label" data-i18n="statManagers">Managers</div></div></div>
+                <div class="col-md-3 col-sm-6"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 8.2a3 3 0 1 1 0-6"/><path d="M21 20c0-2.8-1.9-5-4.6-5.4"/></svg></div><span class="stat-tag green" data-i18n="tagCustomers">Customers</span></div><div class="stat-number" id="ov-customers">0</div><div class="stat-label" data-i18n="statCustomers">Total Customers</div></div></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9"/><path d="M14.8 9.7a2.6 2.6 0 0 0-2.5-1.7c-1.4 0-2.6.9-2.6 2s1.1 1.7 2.6 2 2.6.9 2.6 2-1.2 2-2.6 2a2.6 2.6 0 0 1-2.5-1.7"/></svg></div><span class="stat-tag green" data-i18n="tagRevenue">Revenue</span></div><div class="stat-number" id="ov-revenue">$0</div><div class="stat-label" data-i18n="statAllTimeRevenue">All-time Revenue</div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M7.5 13.5h2.5"/><path d="M7.5 17h2.5"/><path d="M14 13.5h2.5"/></svg></div><span class="stat-tag blue" data-i18n="tagThisMonth">This Month</span></div><div class="stat-number" id="ov-monthrev">$0</div><div class="stat-label" data-i18n="statMonthRevenue">Revenue This Month</div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></div><span class="stat-tag blue" data-i18n="tagOrders">Orders</span></div><div class="stat-number" id="ov-orders">0</div><div class="stat-label" data-i18n="statTotalOrders">Total Orders</div></div></div>
+            </div>
+        </div>
+
+        <!-- MANAGERS -->
+        <div class="section-card" id="tab-managers">
+            <div class="section-title" data-i18n="title_managers">Manager Accounts</div>
+            <form id="managerForm" class="row g-2 mb-4">
+                <div class="col-md-4"><input type="text" class="form-control" id="mgrUsername" data-i18n-placeholder="placeholderUsername" placeholder="Username" required></div>
+                <div class="col-md-4"><input type="password" class="form-control" id="mgrPassword" data-i18n-placeholder="placeholderPassword" placeholder="Password" required></div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary-blue w-100" data-i18n="btnAddManager">+ Add Manager</button></div>
+            </form>
+            <table class="table">
+                <thead><tr><th data-i18n="thID">ID</th><th data-i18n="thUsername">Username</th><th data-i18n="thActions">Actions</th></tr></thead>
+                <tbody id="managerTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="mgrEmpty" style="display:none;" data-i18n="emptyManagers">No managers yet.</div>
+        </div>
+
+        <!-- CATEGORIES -->
+        <div class="section-card" id="tab-categories">
+            <div class="section-title" data-i18n="title_categories">Product Categories</div>
+            <form id="categoryForm" class="row g-2 mb-4">
+                <div class="col-md-5"><input type="text" class="form-control" id="catName" data-i18n-placeholder="placeholderCategory" placeholder="New category name e.g. Serum" required></div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary-blue w-100" data-i18n="btnAddCategory">+ Add Category</button></div>
+            </form>
+            <table class="table">
+                <thead><tr><th>#</th><th data-i18n="thCategoryName">Category Name</th><th data-i18n="thActions">Actions</th></tr></thead>
+                <tbody id="categoryTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="catEmpty" style="display:none;" data-i18n="emptyCategories">No categories yet.</div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="section-card" id="tab-analytics">
+            <div class="section-title" data-i18n="title_analytics">Analytics & Reports</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9"/><path d="M14.8 9.7a2.6 2.6 0 0 0-2.5-1.7c-1.4 0-2.6.9-2.6 2s1.1 1.7 2.6 2 2.6.9 2.6 2-1.2 2-2.6 2a2.6 2.6 0 0 1-2.5-1.7"/></svg></div><span class="stat-tag green" data-i18n="tagAllTimeRev">All Time</span></div><div class="stat-number" id="an-revenue">$0</div><div class="stat-label" data-i18n="statTotalRevenue">Total Revenue</div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M7.5 13.5h2.5"/><path d="M7.5 17h2.5"/><path d="M14 13.5h2.5"/></svg></div><span class="stat-tag blue" data-i18n="tagMonth">Month</span></div><div class="stat-number" id="an-monthrev">$0</div><div class="stat-label" data-i18n="statRevenueMonth">Revenue This Month</div></div></div>
+                <div class="col-md-4"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></div><span class="stat-tag blue" data-i18n="tagOrders">Orders</span></div><div class="stat-number" id="an-orders">0</div><div class="stat-label" data-i18n="statTotalOrders">Total Orders</div></div></div>
+            </div>
+
+            <!-- Orders per day chart -->
+            <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;">
+                <div class="section-title" style="margin-bottom:18px;">Orders – Last 7 Days</div>
+                <div class="bar-wrap" id="dailyChart"></div>
+            </div>
+
+            <!-- Sales Summary: monthly / yearly totals, with year picker and print button -->
+            <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <div class="section-title mb-1" data-i18n="salesSummaryTitle">Sales Summary</div>
+                        <div style="color:var(--text-soft);font-size:0.85rem;" data-i18n="salesSummaryDesc">Track total sales by month and by year.</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="view-toggle">
+                            <button id="viewMonthlyBtn" class="active" data-i18n="viewMonthly" onclick="setSalesView('monthly')">Monthly (by year)</button>
+                            <button id="viewYearlyBtn" data-i18n="viewYearly" onclick="setSalesView('yearly')">Yearly</button>
+                        </div>
+                        <span id="yearPickerWrap">
+                            <label for="salesYearSelect" data-i18n="selectYear" style="font-size:0.85rem;color:var(--text-soft);">Year:</label>
+                            <select id="salesYearSelect" class="year-select" onchange="loadSalesSummary()"></select>
+                        </span>
+                        <button class="print-btn" onclick="printSalesReport()" style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M6 17v4h12v-4"/></svg><span data-i18n="btnPrintReport">Print / Save PDF</span></button>
+                    </div>
+                </div>
+                <div id="salesChartTitle" style="font-weight:700;font-size:0.92rem;margin-bottom:14px;color:var(--text);"></div>
+                <div class="bar-wrap" id="salesChart" style="height:180px;"></div>
+                <div class="empty-state" id="salesEmpty" style="display:none;" data-i18n="noSalesData">No sales recorded for this period.</div>
+                <table class="table mt-3" id="salesTable">
+                    <thead id="salesTableHead"></thead>
+                    <tbody id="salesTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="row g-3">
+                <!-- Best selling -->
+                <div class="col-md-6">
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;height:100%;">
+                        <div class="section-title" style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;flex-shrink:0;"><path d="M8 3h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V3Z"/><path d="M8 5H5a2 2 0 0 0 2 4"/><path d="M16 5h3a2 2 0 0 1-2 4"/><path d="M12 10v4"/><path d="M9 19h6"/><path d="M10 14h4l1 5H9l1-5Z"/></svg><span data-i18n="bestSellingTitle">Best Selling Products</span></div>
+                        <table class="table mb-0">
+                            <thead><tr><th data-i18n="thProduct">Product</th><th data-i18n="thBrand">Brand</th><th data-i18n="thUnitsSold">Units Sold</th></tr></thead>
+                            <tbody id="bestSellingBody"></tbody>
+                        </table>
+                        <div class="empty-state" id="bestEmpty" style="display:none;" data-i18n="emptySales">No sales data yet.</div>
+                    </div>
+                </div>
+                <!-- Top customers -->
+                <div class="col-md-6">
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;height:100%;">
+                        <div class="section-title" style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;flex-shrink:0;"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg><span data-i18n="topCustomersTitle">Most Active Customers</span></div>
+                        <table class="table mb-0">
+                            <thead><tr><th data-i18n="thCustomer">Customer</th><th data-i18n="thOrders">Orders</th><th data-i18n="thTotalSpent">Total Spent</th></tr></thead>
+                            <tbody id="topCustomersBody"></tbody>
+                        </table>
+                        <div class="empty-state" id="custEmpty" style="display:none;" data-i18n="emptyOrders">No order data yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="section-card" id="tab-export">
+            <div class="section-title" data-i18n="title_export">Export Data</div>
+            <p style="color:var(--text-soft);font-size:0.9rem;margin-bottom:24px;" data-i18n="exportDesc">Download your data as CSV files. You can open these in Excel or Google Sheets.</p>
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:24px;">
+                        <div style="width:42px;height:42px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--navy);margin-bottom:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M3.5 5h2l1.6 10.2A2 2 0 0 0 9.1 17h7.3a2 2 0 0 0 2-1.7L19.5 8H6"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="16.5" cy="20.5" r="1.2"/></svg></div>
+                        <div style="font-weight:700;font-size:1rem;margin-bottom:6px;" data-i18n="exportOrdersTitle">Orders CSV</div>
+                        <div style="color:var(--text-soft);font-size:0.85rem;margin-bottom:18px;" data-i18n="exportOrdersDesc">All orders with customer name, date, amount and status.</div>
+                        <a href="/export/orders" class="export-btn" download style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="downloadOrders">Download orders.csv</span></a>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:24px;">
+                        <div style="width:42px;height:42px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--navy);margin-bottom:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 8.2a3 3 0 1 1 0-6"/><path d="M21 20c0-2.8-1.9-5-4.6-5.4"/></svg></div>
+                        <div style="font-weight:700;font-size:1rem;margin-bottom:6px;" data-i18n="exportCustomersTitle">Customers CSV</div>
+                        <div style="color:var(--text-soft);font-size:0.85rem;margin-bottom:18px;" data-i18n="exportCustomersDesc">All customer profiles with name, phone, gender and username.</div>
+                        <a href="/export/customers" class="export-btn" download style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="downloadCustomers">Download customers.csv</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY LOGS -->
+        <div class="section-card" id="tab-logs">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="section-title mb-0" data-i18n="title_logs">Activity Logs</div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadLogs()" style="display:inline-flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg><span data-i18n="refresh">Refresh</span></button>
+            </div>
+            <p style="color:var(--text-soft);font-size:0.85rem;margin-bottom:16px;" data-i18n="logsDesc">Showing last 200 events. Logins, product changes and customer actions are all recorded.</p>
+            <table class="table">
+                <thead><tr><th data-i18n="thTime">Time</th><th data-i18n="thUser">User</th><th data-i18n="thAction">Action</th><th data-i18n="thDetail">Detail</th></tr></thead>
+                <tbody id="logsTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="logsEmpty" style="display:none;" data-i18n="emptyLogs">No activity recorded yet.</div>
+        </div>
+
+        <!-- PRINT-ONLY SALES REPORT (hidden on screen, shown only via window.print()) -->
+        <div id="printReportArea">
+            <h3 id="printTitle" data-i18n="printReportTitle">Great Glow Skincare — Sales Report</h3>
+            <p id="printMeta" style="color:#555;font-size:0.9rem;"></p>
+            <table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+                <thead id="printTableHead"></thead>
+                <tbody id="printTableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script>
+const API = "";
+if (sessionStorage.getItem("role") !== "Admin") window.location.href = "login.html";
+
+function logout() {
+    const lang = sessionStorage.getItem("lang"); // keep language choice across logout
+    sessionStorage.clear();
+    if (lang) sessionStorage.setItem("lang", lang);
+    window.location.href = "login.html";
+}
+
+// ---- Tabs ----
+// Keys here match data-i18n keys in i18n.js, e.g. title_overview/sub_overview.
+const tabMeta = {
+    overview:   ["title_overview",   "sub_overview"],
+    managers:   ["title_managers",   "sub_managers"],
+    categories: ["title_categories", "sub_categories"],
+    analytics:  ["title_analytics",  "sub_analytics"],
+    export:     ["title_export",     "sub_export"],
+    logs:       ["title_logs",       "sub_logs"]
+};
+
+document.querySelectorAll(".nav-link-side").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link-side").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-card").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-" + tab).classList.add("active");
+        document.getElementById("topbarTitle").textContent = t(tabMeta[tab][0]);
+        document.getElementById("topbarSub").textContent   = t(tabMeta[tab][1]);
+        if (tab === "managers")   loadManagers();
+        if (tab === "categories") loadCategories();
+        if (tab === "analytics")  { loadAnalytics(); loadSalesSummary(); }
+        if (tab === "logs")       loadLogs();
+    });
+});
+
+// ---- Overview ----
+async function loadOverview() {
+    const [rep, an] = await Promise.all([
+        fetch(`${API}/reports`).then(r => r.json()),
+        fetch(`${API}/analytics`).then(r => r.json())
+    ]);
+    document.getElementById("ov-products").textContent  = rep.totalProducts;
+    document.getElementById("ov-lowstock").textContent  = rep.lowStockCount;
+    document.getElementById("ov-managers").textContent  = rep.totalManagers;
+    document.getElementById("ov-customers").textContent = rep.totalCustomers;
+    document.getElementById("ov-revenue").textContent   = "$" + an.totalRevenue.toFixed(2);
+    document.getElementById("ov-monthrev").textContent  = "$" + an.monthRevenue.toFixed(2);
+    document.getElementById("ov-orders").textContent    = an.totalOrders;
+}
+
+// ---- Managers ----
+async function loadManagers() {
+    const res = await fetch(`${API}/managers`);
+    const list = await res.json();
+    const body = document.getElementById("managerTableBody");
+    const empty = document.getElementById("mgrEmpty");
+    body.innerHTML = "";
+    empty.style.display = list.length === 0 ? "block" : "none";
+    list.forEach(m => {
+        body.innerHTML += `<tr>
+            <td>${m.userId}</td>
+            <td><strong>${m.username}</strong></td>
+            <td><button class="btn btn-sm btn-danger" onclick="deleteManager(${m.userId}, '${m.username}')">Delete</button></td>
+        </tr>`;
+    });
+}
+
+document.getElementById("managerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("mgrUsername").value.trim();
+    const password = document.getElementById("mgrPassword").value;
+    if (!username || !password) return;
+    const res = await fetch(`${API}/register`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ username, password, role: "Manager" })
+    });
+    const data = await res.json();
+    if (!data.success) { alert("Username already exists. Please choose another."); return; }
+    await logActivity("Create Manager", `Created manager account: ${username}`);
+    e.target.reset();
+    loadManagers();
+    loadOverview();
+});
+
+async function deleteManager(id, username) {
+    if (!confirm(`Remove manager "${username}"? They will no longer be able to log in.`)) return;
+    await fetch(`${API}/managers/${id}`, { method: "DELETE" });
+    await logActivity("Delete Manager", `Deleted manager account: ${username}`);
+    loadManagers();
+    loadOverview();
+}
+
+// ---- Categories ----
+async function loadCategories() {
+    const res = await fetch(`${API}/categories`);
+    const list = await res.json();
+    const body = document.getElementById("categoryTableBody");
+    const empty = document.getElementById("catEmpty");
+    body.innerHTML = "";
+    empty.style.display = list.length === 0 ? "block" : "none";
+    list.forEach((c, i) => {
+        body.innerHTML += `<tr>
+            <td>${i + 1}</td>
+            <td id="cat-name-${c.id}">
+                <span class="cat-display">${c.name}</span>
+                <input type="text" class="form-control form-control-sm cat-edit" value="${c.name}" style="display:none;max-width:200px;">
+            </td>
+            <td>
+                <button class="btn btn-sm btn-warning me-1" onclick="startEditCat(${c.id})">Rename</button>
+                <button class="btn btn-sm btn-success me-1 cat-save-btn" id="save-${c.id}" style="display:none;" onclick="saveCat(${c.id})">Save</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteCat(${c.id}, '${c.name}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function startEditCat(id) {
+    const cell = document.getElementById("cat-name-" + id);
+    cell.querySelector(".cat-display").style.display = "none";
+    cell.querySelector(".cat-edit").style.display    = "inline-block";
+    document.getElementById("save-" + id).style.display = "inline-block";
+}
+
+async function saveCat(id) {
+    const cell = document.getElementById("cat-name-" + id);
+    const newName = cell.querySelector(".cat-edit").value.trim();
+    if (!newName) return;
+    await fetch(`${API}/categories/${id}`, {
+        method: "PUT", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ name: newName })
+    });
+    await logActivity("Rename Category", `Renamed category ID ${id} to: ${newName}`);
+    loadCategories();
+}
+
+document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("catName").value.trim();
+    if (!name) return;
+    const res = await fetch(`${API}/categories`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ name })
+    });
+    const data = await res.json();
+    if (data.status === "exists") { alert("That category already exists."); return; }
+    await logActivity("Add Category", `Added category: ${name}`);
+    e.target.reset();
+    loadCategories();
+});
+
+async function deleteCat(id, name) {
+    if (!confirm(`Delete category "${name}"? Products with this category will keep their existing value.`)) return;
+    await fetch(`${API}/categories/${id}`, { method: "DELETE" });
+    await logActivity("Delete Category", `Deleted category: ${name}`);
+    loadCategories();
+}
+
+// ---- Analytics ----
+async function loadAnalytics() {
+    const data = await fetch(`${API}/analytics`).then(r => r.json());
+
+    document.getElementById("an-revenue").textContent  = "$" + data.totalRevenue.toFixed(2);
+    document.getElementById("an-monthrev").textContent = "$" + data.monthRevenue.toFixed(2);
+    document.getElementById("an-orders").textContent   = data.totalOrders;
+
+    // Daily bar chart
+    const chart = document.getElementById("dailyChart");
+    chart.innerHTML = "";
+    const daily = data.dailyOrders || [];
+    if (daily.length === 0) {
+        chart.innerHTML = `<div class="empty-state w-100">No orders in the last 7 days.</div>`;
+    } else {
+        const maxRev = Math.max(...daily.map(d => d.revenue), 1);
+        daily.forEach(d => {
+            const pct = Math.round((d.revenue / maxRev) * 120);
+            const label = d.date.slice(5); // MM-DD
+            chart.innerHTML += `
+                <div class="bar-col">
+                    <div class="bar-val">$${d.revenue.toFixed(0)}</div>
+                    <div class="bar" style="height:${pct}px;" title="${d.count} orders on ${d.date}"></div>
+                    <div class="bar-label">${label}<br><span style="color:var(--text)">${d.count} orders</span></div>
+                </div>`;
+        });
+    }
+
+    // Best selling
+    const bsBody = document.getElementById("bestSellingBody");
+    const bsEmpty = document.getElementById("bestEmpty");
+    bsBody.innerHTML = "";
+    bsEmpty.style.display = data.bestSelling.length === 0 ? "block" : "none";
+    data.bestSelling.forEach((p, i) => {
+        bsBody.innerHTML += `<tr>
+            <td>${i === 0 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;color:var(--amber);margin-right:2px;"><path d="M8 3h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V3Z"/><path d="M8 5H5a2 2 0 0 0 2 4"/><path d="M16 5h3a2 2 0 0 1-2 4"/><path d="M12 10v4"/><path d="M9 19h6"/><path d="M10 14h4l1 5H9l1-5Z"/></svg>' : i + 1} ${p.name}</td>
+            <td>${p.brand}</td>
+            <td><strong>${p.totalSold}</strong></td>
+        </tr>`;
+    });
+
+    // Top customers
+    const tcBody = document.getElementById("topCustomersBody");
+    const tcEmpty = document.getElementById("custEmpty");
+    tcBody.innerHTML = "";
+    tcEmpty.style.display = data.topCustomers.length === 0 ? "block" : "none";
+    data.topCustomers.forEach((c, i) => {
+        tcBody.innerHTML += `<tr>
+            <td>${i === 0 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;color:var(--amber);margin-right:2px;"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3Z"/></svg>' : i + 1} ${c.name}</td>
+            <td>${c.orderCount}</td>
+            <td style="font-weight:700;color:var(--green)">$${c.spent.toFixed(2)}</td>
+        </tr>`;
+    });
+}
+
+// ---- Sales Summary (monthly / yearly chart + print report) ----
+let salesView = "monthly";      // "monthly" or "yearly"
+let lastSalesData = null;       // cached so language switches can redraw without refetching
+
+function setSalesView(view) {
+    salesView = view;
+    document.getElementById("viewMonthlyBtn").classList.toggle("active", view === "monthly");
+    document.getElementById("viewYearlyBtn").classList.toggle("active", view === "yearly");
+    document.getElementById("yearPickerWrap").style.display = view === "monthly" ? "inline-flex" : "none";
+    renderSalesSummary();
+}
+
+async function loadSalesSummary() {
+    const yearSelect = document.getElementById("salesYearSelect");
+    const chosenYear = yearSelect.value || "";
+    const url = chosenYear ? `${API}/analytics/sales-summary?year=${chosenYear}` : `${API}/analytics/sales-summary`;
+    const data = await fetch(url).then(r => r.json());
+    lastSalesData = data;
+
+    // Populate the year dropdown once we know which years actually have orders.
+    if (yearSelect.options.length === 0 || !chosenYear) {
+        const years = data.availableYears && data.availableYears.length ? data.availableYears : [data.year];
+        yearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+        yearSelect.value = data.year;
+    }
+
+    renderSalesSummary();
+}
+
+// Builds the bar chart + table from the last-loaded data, in the current
+// language and current view (monthly vs yearly). Called again on language
+// switch so the chart's text updates without a new network request.
+function renderSalesSummary() {
+    if (!lastSalesData) return;
+    const data = lastSalesData;
+    const chart = document.getElementById("salesChart");
+    const empty = document.getElementById("salesEmpty");
+    const titleEl = document.getElementById("salesChartTitle");
+    const theadEl = document.getElementById("salesTableHead");
+    const tbodyEl = document.getElementById("salesTableBody");
+    chart.innerHTML = "";
+
+    const rows = salesView === "monthly" ? data.monthly : data.yearly;
+    const hasAnySales = rows.some(r => r.revenue > 0);
+
+    titleEl.textContent = salesView === "monthly"
+        ? `${t("monthlySalesTitle")} ${data.year}`
+        : t("yearlySalesTitle");
+
+    empty.style.display = hasAnySales ? "none" : "block";
+
+    if (hasAnySales) {
+        const maxRev = Math.max(...rows.map(r => r.revenue), 1);
+        rows.forEach(r => {
+            const pct = Math.round((r.revenue / maxRev) * 150);
+            const label = salesView === "monthly" ? r.month : r.year;
+            chart.innerHTML += `
+                <div class="bar-col">
+                    <div class="bar-val">$${r.revenue.toFixed(0)}</div>
+                    <div class="bar" style="height:${pct}px;" title="${r.orderCount} ${t('colOrders')}"></div>
+                    <div class="bar-label">${label}</div>
+                </div>`;
+        });
+    }
+
+    // Underlying table (also doubles as the data source for the printed report)
+    const periodLabel = salesView === "monthly" ? t("colMonth") : t("colYear");
+    theadEl.innerHTML = `<tr><th>${periodLabel}</th><th>${t("colOrders")}</th><th>${t("colRevenue")}</th></tr>`;
+    tbodyEl.innerHTML = rows.map(r => `
+        <tr>
+            <td>${salesView === "monthly" ? r.month : r.year}</td>
+            <td>${r.orderCount}</td>
+            <td style="font-weight:700;color:var(--green)">$${r.revenue.toFixed(2)}</td>
+        </tr>`).join("");
+}
+
+// Fills the hidden #printReportArea with the same rows currently on screen,
+// then opens the browser print dialog. The @media print CSS rule hides
+// everything else (sidebar, buttons, other tabs) so only the report prints —
+// from there the person can pick "Save as PDF" as the printer destination.
+function printSalesReport() {
+    if (!lastSalesData) return;
+    const periodLabel = salesView === "monthly" ? t("colMonth") : t("colYear");
+    const periodValue = salesView === "monthly" ? `${t("monthlySalesTitle")} ${lastSalesData.year}` : t("yearlySalesTitle");
+
+    document.getElementById("printMeta").innerHTML =
+        `${t("printGeneratedOn")} ${new Date().toLocaleString()}<br>${t("printPeriod")} ${periodValue}`;
+    document.getElementById("printTableHead").innerHTML =
+        `<tr><th>${periodLabel}</th><th>${t("colOrders")}</th><th>${t("colRevenue")}</th></tr>`;
+
+    const rows = salesView === "monthly" ? lastSalesData.monthly : lastSalesData.yearly;
+    document.getElementById("printTableBody").innerHTML = rows.map(r => `
+        <tr>
+            <td>${salesView === "monthly" ? r.month : r.year}</td>
+            <td>${r.orderCount}</td>
+            <td>$${r.revenue.toFixed(2)}</td>
+        </tr>`).join("");
+
+    const area = document.getElementById("printReportArea");
+    area.classList.add("printing");
+    window.print();
+    area.classList.remove("printing");
+}
+
+// Re-render the sales chart/table in the new language without re-fetching.
+document.addEventListener("languagechanged", () => {
+    if (document.getElementById("tab-analytics").classList.contains("active")) {
+        renderSalesSummary();
+    }
+});
+
+
+async function loadLogs() {
+    const res = await fetch(`${API}/logs`);
+    const list = await res.json();
+    const body  = document.getElementById("logsTableBody");
+    const empty = document.getElementById("logsEmpty");
+    body.innerHTML = "";
+    empty.style.display = list.length === 0 ? "block" : "none";
+    list.forEach(l => {
+        const cls = "log-" + l.action.replace(/ /g, "-");
+        body.innerHTML += `<tr>
+            <td style="white-space:nowrap;font-size:0.8rem;">${l.logTime}</td>
+            <td><strong>${l.username}</strong></td>
+            <td><span class="log-action ${cls}">${l.action}</span></td>
+            <td style="color:var(--text-soft);font-size:0.85rem;">${l.detail}</td>
+        </tr>`;
+    });
+}
+
+// ---- Activity Logger ----
+async function logActivity(action, detail = "") {
+    const userId   = parseInt(sessionStorage.getItem("userId") || "0");
+    const username = sessionStorage.getItem("username") || "Admin";
+    await fetch(`${API}/logs`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ userId, username, action, detail })
+    });
+}
+
+// ---- Init ----
+loadOverview();
+</script>
+</body>
+</html>
